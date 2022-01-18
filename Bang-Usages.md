@@ -34,7 +34,7 @@ export class CounterComponet {
 }
 ```
 
-This simple `CounterComponent` works as plain TypeScript by using Class's properties. Now let's add a requirement: "_Logging to Console how many seconds have passed since the last time `count` changes?_". Managing states with Class properties becomes tricky when you add some "Observability" requirements. If you're familiar with Angular, you might do something like the following:
+This simple `CounterComponent` works as plain TypeScript using Class's properties. Now let's add a requirement: "_Logging to Console how many seconds have passed since the last time `count` changes?_". Managing states with Class properties becomes tricky when adding some "Observability" requirements. If you're familiar with Angular, you might do something like the following:
 
 ```ts
 @Component({
@@ -91,7 +91,7 @@ export class CounterComponet {
 }
 ```
 
-You can see that the code has become a lot more complex with just one small requirement, and the crux of this requirement is all about "listen for `count` changes". RxJS is a powerful library, and sometimes it is needed for complex Asynchronous flows, but "_Great power comes great responsibilities_".
+You can see that the code has become a lot more complex with just one small requirement, and the crux of this requirement is all about "listen for `count` changes." RxJS is a powerful library, and sometimes it is needed for complex asynchronous flows, but "_Great power comes great responsibilities_."
 
 Let's see how `ngx-bang` can help. 
 
@@ -122,7 +122,7 @@ export class CounterComponent {
 
 #### Read the "state"
 
-Second, `ngx-bang` exports a `snapshot()` method to **READ** the `StateProxy`. The rule of thumb when using `ngx-bang` is to "_Read from snapshot, Write to state_" (From `valtio`: "_ Rule of thumb: read from snapshots, mutate the source_")
+Second, `ngx-bang` exports a `snapshot()` method to **READ** the `StateProxy`. The rule of thumb when using `ngx-bang` is to "_Read from the snapshot, Write to state_" (From `valtio`: "_ Rule of thumb: read from snapshots, mutate the source_")
 
 ```ts
 import { state, snapshot } from 'ngx-bang';
@@ -183,9 +183,9 @@ export class CounterComponent {
 }
 ```
 
-Component Template, where the state is read, should be wrapped with `StatefulDirective` (`*stateful`) with the `StateProxy`. This allows the `StateProxy` to be aware of Change Detection as well as when the Component is destroyed. `*stateful` exposes a template variable `snapshot` to read the state easily on the template. 
+Component Template, where the state is read, should be wrapped with `StatefulDirective` (`*stateful`) with the `StateProxy`. The directive augments the `StateProxy` to be aware of Change Detection and when the Component is destroyed. `*stateful` exposes a template variable `snapshot` to read the state easily on the template. 
 
-However, it seems like we just introduce more code with `ngx-bang` if we stop here. Let's not forget about the "Observability" requirement and here's how `ngx-bang` solves this problem
+However, it seems like we just introduce more code with `ngx-bang` if we stop here. Let's not forget about the "Observability" requirement, and here's how `ngx-bang` solves this problem.
 
 #### Observability
 
@@ -232,7 +232,7 @@ export class CounterComponent {
 }
 ```
 
-And that's it, no `OnDestroy`, no `BehaviorSubject` needed. Passing the `StateProxy` to `effect()` allows the `StateProxy` to keep track of this "listener" and will clean up accordingly when the Component's destroyed. Here's the full code of `CounterComponent`
+And that's it, no `OnDestroy`, no `BehaviorSubject` needed. Passing the `StateProxy` to `effect()` allows the `StateProxy` to keep track of this "listener" and will clean up accordingly when the Component's destroyed. Here's the complete code of `CounterComponent`
 
 ```ts
 interface CounterState {
@@ -360,11 +360,11 @@ export class CounterComponent implements OnInit {
 }
 ```
 
-Notice how you don't need `*stateful` anymore. This is because your `CounterStore` extends `State` and pass in `ChangeDetectorRef` to `State`. This is to set up the "require" Change Detection with Angular as well as clean up logic with `ngOnDestroy`.
+Notice how you don't need `*stateful` anymore, which is because your `CounterStore` extends `State` and passes in `ChangeDetectorRef` to it. `State` sets up the "require" Change Detection with Angular and cleans up logic with `ngOnDestroy`.
 
 ### `Zone.js`
 
-This is a side-note about `Zone.js` and `ChangeDetectionStrategy.OnPush`. Normally when you keep states in your Component, changing the states inside a callback that is outside of `Zone.js` (like `setTimeout`, or `timer()`), the template will not get updated because `Zone.js` doesn't trigger change detection automatically.
+A side-note about `Zone.js` and `ChangeDetectionStrategy.OnPush`. Normally, when you keep states in your Component, changing the states inside a callback outside of `Zone.js` (like `setTimeout` or `timer()`), the template will not get updated because `Zone.js` doesn't trigger change detection automatically.
 
 `ngx-bang` solves this problem out of the box.
 
