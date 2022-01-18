@@ -1,5 +1,3 @@
-## TL;DR
-
 There are two approaches: Component and Component Provider
 
 ### Component

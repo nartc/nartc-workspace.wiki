@@ -1,5 +1,3 @@
-## Features
-
 - Push-based
 - Both mutability and immutability work
 - Utilities that enhance the experience like `effect` and `watch`

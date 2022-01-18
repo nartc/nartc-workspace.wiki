@@ -1,5 +1,3 @@
-## Usages
-
 `ngx-bang` has two different workflows for two different state management strategies:
 - Component
 - Component Provider
