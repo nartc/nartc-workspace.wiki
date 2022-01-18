@@ -282,4 +282,136 @@ export class CounterComponent implements OnInit {
 }
 ```
 
+[Counter Demo on Stackblitz](https://stackblitz.com/edit/angular-ivy-zjzyiy?file=src/app/counter.component.ts)
+
 ### Component Provider
+
+Sometimes, you would like to manage the states inside a Service instead of keeping the states in the Component. Here's how you can do it with `ngx-bang`
+
+```ts
+interface CounterState {
+    count: number;
+    incrementCount: number;
+    decrementCount: number;
+}
+
+@Injectable()
+export class CounterStore extends State<CounterState> {
+    constructor(cdr: ChangeDetectorRef) {
+        super(cdr, {count: 0, incrementCount: 0, decrementCount: 0});
+    }
+    
+    setupInterval() {
+        effect(this.state, ['count'], () => {
+            const sub = interval(1000)
+                .pipe(map(tick => tick + 1))
+                .subscribe((tick) => {
+                    console.log(`It has been ${tick}s since the last time you changed "count"`);
+                });
+            return () => {
+                sub.unsubscribe();
+            }
+        });
+    }
+    
+    increment() {
+        this.state.count = this.snapshot.count + 1;
+        this.state.incrementCount = this.snapshot.incrementCount + 1;
+    }
+    
+    decrement() {
+        this.state.count = this.snapshot.count - 1;
+        this.state.decrementCount = this.snapshot.decrementCount + 1;
+    }
+}
+```
+ 
+Now your `CounterComponent` will look like:
+
+```ts
+@Component({
+    template: `
+        <!-- no stateful directive needed -->
+        <button (click)="onDecrement()">-</button>
+        <p>{{store.snapshot.count}}</p>
+        <button (click)="onIncrement()">+</button>
+        <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
+        <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [CounterStore]
+})
+export class CounterComponent implements OnInit {
+
+    constructor(public store: CounterStore) {
+    }
+
+    ngOnInit() {
+        this.store.setupInterval();
+    }
+
+    onIncrement() {
+        this.store.increment();
+    }
+
+    onDecrement() {
+        this.store.decrement();
+    }
+}
+```
+
+Notice how you don't need `*stateful` anymore. This is because your `CounterStore` extends `State` and pass in `ChangeDetectorRef` to `State`. This is to set up the "require" Change Detection with Angular as well as clean up logic with `ngOnDestroy`.
+
+### `Zone.js`
+
+This is a side-note about `Zone.js` and `ChangeDetectionStrategy.OnPush`. Normally when you keep states in your Component, changing the states inside a callback that is outside of `Zone.js` (like `setTimeout`, or `timer()`), the template will not get updated because `Zone.js` doesn't trigger change detection automatically.
+
+`ngx-bang` solves this problem out of the box.
+
+```ts
+interface CounterState {
+    count: number;
+    incrementCount: number;
+    decrementCount: number;
+}
+
+@Component({
+    template: `
+        <ng-container *stateful="state; let snapshot">
+            <button (click)="onDecrement()">-</button>
+            <p>{{snapshot.count}}</p>
+            <button (click)="onIncrement()">+</button>
+            <p>You have clicked increment: {{snapshot.incrementCount}}</p>
+            <p>You have clicked decrement: {{snapshot.decrementCount}}</p>
+        </ng-container>
+    `
+})
+export class CounterComponent implements OnInit {
+    state = state<CounterState>({count: 0, incrementCount: 0, decrementCount: 0});
+    
+    ngOnInit() {
+        /* ... */
+
+        /**
+         * You will see "count" on the template gets updated accordingly
+         * at 5s and 10s marks
+         */
+
+        timer(5000).subscribe(() => {
+            this.state.count = 10;
+        });
+        
+        setTimeout(() => {
+            this.state.count = 20;
+        }, 10000)
+    }
+    
+    onIncrement() {
+        /* ... */
+    }
+    
+    onDecrement() {
+        /* ... */
+    }
+}
+```
