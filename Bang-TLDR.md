@@ -81,15 +81,12 @@ export class CounterStore extends State<CounterState> {
 
     setupInterval() {
         effect(this.state, ['count'], () => {
-            // execute some side-effect when "count" changes
             const sub = interval(1000)
                 .pipe(map(tick => tick + 1))
                 .subscribe((tick) => {
                     console.log(`It has been ${tick}s since the last time you changed "count"`);
                 });
             return () => {
-                // clean up side-effect with the previous "count" value
-                // clean up function is invoked the last time when Component's destroyed
                 sub.unsubscribe();
             }
         });
@@ -110,10 +107,10 @@ export class CounterStore extends State<CounterState> {
     template: `
         <!-- no stateful directive needed -->
         <button (click)="onDecrement()">-</button>
-        <p>{{snapshot.count}}</p>
+        <p>{{store.snapshot.count}}</p>
         <button (click)="onIncrement()">+</button>
-        <p>You have clicked increment: {{snapshot.incrementCount}}</p>
-        <p>You have clicked decrement: {{snapshot.decrementCount}}</p>
+        <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
+        <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [TodoStore]

@@ -1,5 +1,6 @@
 - Push-based
-- Both mutability and immutability work
+- Works with `ChangeDetectionStrategy.OnPush` and is aware of `Zone.js` on state changes. 
+- Works with both mutability and immutability
 - Utilities that enhance the experience like `effect` and `watch`
-- Ability to compute derived states with `derive`
-- Automatic clean up listeners on state changes
+- Compute derived states with `derive`
+- Listen for state changes and automatically clean up on component `ngOnDestroy`
