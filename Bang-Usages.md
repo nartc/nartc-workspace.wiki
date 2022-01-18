@@ -415,3 +415,25 @@ export class CounterComponent implements OnInit {
     }
 }
 ```
+
+### `watch` (debugging)
+
+`ngx-bang` exports a method `watch()`. As the name implies, you can use `watch()` to watch for state changes.
+
+> `watch()` is similar to `effect()` but it does not have clean up logic built-in.
+
+```ts
+import { watch } from 'ngx-bang';
+
+export class CounterComponent {
+    state = state<CounterState>({count: 0, incrementCount: 0, decrementCount: 0});
+    
+    ngOnInit() {
+        watch(this.state, (operations) => {
+            //          👇 an array of all changes happened to "state"
+            //          👇 eg: clicking + will issue two operations: 'set' on "count" and 'set' on "incrementCount"
+            console.log(operations);
+        })
+    }
+}
+```
