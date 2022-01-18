@@ -1,14 +1,3 @@
-Welcome to the `ngx-bang` wiki. This wiki will act as the documentation for the library.
-
-`"bang" (pronoucned: ɓaːŋ˧˧) is the other part of the word "tiểu bang" (pronounced: tiə̰w˧˩˧ ɓaːŋ˧˧) means "state" as in The United States`
-
-## Features
-- Push-based
-- Both mutability and immutability work
-- Utilities that enhance the experience like `effect` and `watch`
-- Ability to compute derived states with `derive`
-- Automatic clean up listeners on state changes
-
 ## TL;DR
 
 There are two approaches: Component and Component Provider
@@ -149,44 +138,3 @@ export class CounterComponent implements OnInit {
     }
 }
 ```
-
-## Usages
-
-`ngx-bang` has two different workflows for two different state management strategies:
-- Component
-- Component Provider
-
-### Component
-
-Before we get into `ngx-bang`, let's take a look at the following component:
-
-```ts
-@Component({
-   template: `
-    <button (click)="onDecrement()">-</button>
-    <p>{{count}}</p>
-    <button (click)="onIncrement()">+</button>
-    <p>You have clicked increment: {{incrementCount}}</p>
-    <p>You have clicked decrement: {{decrementCount}}</p>
-   `,
-    changeDetection: ChangeDetectionStategy.OnPush
-})
-export class CounterComponet {
-    count = 0;
-    incrementCount = 0;
-    decrementCount = 0;
-    
-    onIncrement() {
-        this.count += 1;
-        this.incrementCount += 1;
-    }
-    
-    onDecrement() {
-        this.count -= 1;
-        this.decrementCount += 1;
-    }
-}
-```
-
-This simple `CounterComponent` works as intended with plain TypeScript by using Class's properties. 
-
