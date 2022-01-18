@@ -3,6 +3,6 @@ Nartc Workspace Documentations
 
 ##### `ngx-bang`
 
-- [Features](bang-features)
-- [TL;DR](bang-tldr)
-- [Usages](bang-usages)
+- [Features](Bang-Features)
+- [TL;DR](Bang-TLDR)
+- [Usages](Bang-Usages)
