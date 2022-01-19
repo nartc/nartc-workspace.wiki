@@ -2,7 +2,7 @@
 
 > To support the argument of keeping `ngx-bang` simple, `ngx-bang/async` was created to be dependent on RxJS to provide some DX improvements to users. The fact that `ngx-bang/async` is a secondary-entry point means that it is optional.
 
-### `connect`
+### `asyncConnect`
 
 Let's get back to our `CounterComponent` and expand our `state`.
 
@@ -69,10 +69,10 @@ export class CounterComponent implements OnInit {
 }
 ```
 
-Now instead of `effect`, we'll use `connect` which is imported from `ngx-bang/async`
+Now instead of `effect`, we'll use `asyncConnect` which is imported from `ngx-bang/async`
 
 ```ts
-import { connect } from 'ngx-bang/async';
+import { asyncConnect } from 'ngx-bang/async';
 
 interface CounterState {
     count: number;
@@ -95,7 +95,7 @@ export class CounterComponent implements OnInit {
     });
     
     ngOnInit() {
-        connect(
+        asyncConnect(
             // 👇 connect to the Proxy
             this.state, 
             // 👇 for this key 
@@ -115,7 +115,7 @@ export class CounterComponent implements OnInit {
 }
 ```
 
-`connect()` subscribes to the `connector` (eg: `interval()`) and will automatically clean up on Component's destroy as well. Everytime the `connector` emits new value, `state.secondsPassed` gets updated with that value.
+`asyncConnect()` subscribes to the `connector` (eg: `interval()`) and will automatically clean up on Component's destroy as well. Everytime the `connector` emits new value, `state.secondsPassed` gets updated with that value.
 
 If you save and go to the template, you'll see that `secondsPassed` increments every second now.
 
@@ -124,7 +124,7 @@ If you save and go to the template, you'll see that `secondsPassed` increments e
 However, we miss one part of the requirement: "_when count changes_". Right now, `secondsPassed` just keeps incrementing every second and will not reset when we change `count`. Let's fix that
 
 ```ts
-import { connect } from 'ngx-bang/async';
+import { asyncConnect } from 'ngx-bang/async';
 
 interface CounterState {
     count: number;
@@ -147,7 +147,7 @@ export class CounterComponent implements OnInit {
     });
     
     ngOnInit() {
-        connect(
+        asyncConnect(
             this.state, 
             'secondsPassed',
             // 👇 we can pass in a tuple [connector, deps]
@@ -171,3 +171,15 @@ export class CounterComponent implements OnInit {
 ```
 
 That's it! Now the `interval` that is used to update `secondsPassed` will be _re-new_ whenever `count` changes.
+
+### `asyncEffect`
+
+Invoke and clean up a side-effect.
+
+```ts
+// `interval()` will be subscribed upon invoking
+// and will be unsubscribed when `stateProxy` is destroyed
+asyncEffect(stateProxy, interval(1000), (tick) => {
+    console.log(tick);// 0 1 2 3 ...
+});
+```

@@ -62,9 +62,10 @@ export class CounterComponent implements OnInit {
 ### Component Provider
 
 - Have your `Injectable` extending `State<TState>`
-- Different from **Component** approach, inject `ChangeDetectorRef` then call `super(cdr, initialState)` to initialize the state
+- Different from **Component** approach, call `super(initialState)` to initialize the state
 - Provide the `Injectable` in the component's `providers` array
 - Inject the `Injectable` in the component to use
+- Wrap `state` from `Injectable` with `*stateful`
 
 ```ts
 interface CounterState {
@@ -75,8 +76,8 @@ interface CounterState {
 
 @Injectable()
 export class CounterStore extends State<CounterState> {
-    constructor(cdr: ChangeDetectorRef) {
-        super(cdr, {count: 0, incrementCount: 0, decrementCount: 0});
+    constructor() {
+        super({count: 0, incrementCount: 0, decrementCount: 0});
     }
 
     setupInterval() {
@@ -105,12 +106,13 @@ export class CounterStore extends State<CounterState> {
 
 @Component({
     template: `
-        <!-- no stateful directive needed -->
-        <button (click)="onDecrement()">-</button>
-        <p>{{store.snapshot.count}}</p>
-        <button (click)="onIncrement()">+</button>
-        <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
-        <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
+        <ng-container *stateful="store.state">
+            <button (click)="store.decrement()">-</button>
+            <p>{{store.snapshot.count}}</p>
+            <button (click)="store.increment()">+</button>
+            <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
+            <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
+        </ng-container>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [TodoStore]
@@ -122,14 +124,6 @@ export class CounterComponent implements OnInit {
 
     ngOnInit() {
         this.store.setupInterval();
-    }
-
-    onIncrement() {
-        this.store.increment();
-    }
-
-    onDecrement() {
-        this.store.decrement();
     }
 }
 ```

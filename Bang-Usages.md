@@ -297,8 +297,8 @@ interface CounterState {
 
 @Injectable()
 export class CounterStore extends State<CounterState> {
-    constructor(cdr: ChangeDetectorRef) {
-        super(cdr, {count: 0, incrementCount: 0, decrementCount: 0});
+    constructor() {
+        super({count: 0, incrementCount: 0, decrementCount: 0});
     }
     
     setupInterval() {
@@ -331,12 +331,14 @@ Now your `CounterComponent` will look like:
 ```ts
 @Component({
     template: `
-        <!-- no stateful directive needed -->
-        <button (click)="onDecrement()">-</button>
-        <p>{{store.snapshot.count}}</p>
-        <button (click)="onIncrement()">+</button>
-        <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
-        <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
+        <!--                          👇 make this aware of CD --> 
+        <ng-container *stateful="store.state">
+            <button (click)="store.decrement()">-</button>
+            <p>{{store.snapshot.count}}</p>
+            <button (click)="store.increment()">+</button>
+            <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
+            <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
+        </ng-container>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [CounterStore]
@@ -349,18 +351,8 @@ export class CounterComponent implements OnInit {
     ngOnInit() {
         this.store.setupInterval();
     }
-
-    onIncrement() {
-        this.store.increment();
-    }
-
-    onDecrement() {
-        this.store.decrement();
-    }
 }
 ```
-
-Notice how you don't need `*stateful` anymore, which is because your `CounterStore` extends `State` and passes in `ChangeDetectorRef` to it. `State` sets up the "require" Change Detection with Angular and cleans up logic with `ngOnDestroy`.
 
 ### `Zone.js`
 
