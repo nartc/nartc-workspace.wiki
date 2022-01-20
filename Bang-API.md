@@ -12,16 +12,6 @@ See [Derive](Bang-Derive)
 
 See [Usages](Bang-Usages)
 
-### `SnapshotPipe`
-
-This is useful for `derive` states because the `StatefulDirective` exposes a template variable for `snapshot` of the main `StateProxy` already.
-
-You can use getters to expose `derivedSnapshot` for template usages. `SnapshotPipe` is a way to stay on the template instead of having to creating a getter (less thing to test in your component)
-
-```html
-{{ derived | snap | json}}
-```
-
 ### `State`
 
 See [Usages](Bang-Usages)

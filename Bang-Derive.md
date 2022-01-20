@@ -27,8 +27,7 @@ Similar to the above example, using `derive` with Component states should be str
     template: `
         <ng-container *stateful="state; let snapshot">
             {{snapshot | json}}
-            <!--         👇 use SnapshotPipe -->
-            {{derived | snap | json}}
+            {{derivedSnapshot | json}}
         </ng-container>
     `
 })
@@ -38,6 +37,13 @@ export class CounterComponent {
     derived = derive({
         double: get => get(this.state).count * 2
     });
+    
+    //  👇 create a getter for derived snapshot
+    //  👇 Note: snapshot() is cached unless changed.
+    //  👇 Hence, it is performant to use it as getter on the template
+    get derivedSnapshot() {
+        return snapshot(this.derived);
+    }
 }
 ```
 

@@ -183,3 +183,91 @@ asyncEffect(stateProxy, interval(1000), (tick) => {
     console.log(tick);// 0 1 2 3 ...
 });
 ```
+
+### `asyncActions`
+
+Create a `AsyncActionsProxy` to hold executable actions with their respective observables.
+
+Considering the following case where you'd need to listen to trigger some effects based on some UI actions; like `loadProduct`, `createProduct` etc...
+
+One approach is to create different `Subject` and expose their `next` method via a `readonly` class member.
+
+```ts
+// before
+export class ProductStore {
+    state = state({products: [] as Product[]});
+
+    private $loadProduct = new Subject<void>();
+    private $createProduct = new Subject<Product>();
+    /* a couple more for $updateProduct and $deleteProduct */
+
+    readonly loadProduct = this.$loadProduct.next.bind(this.$loadProduct);
+    readonly createProduct = this.$createProduct.next.bind(this.$createProduct);
+
+    /* a couple more for updateProduct and deleteProduct */
+
+
+    init() {
+        asyncEffect(this.state, this.$loadProduct.pipe(
+            switchMap(/*...*/)
+        ));
+
+        asyncEffect(this.state, this.$createProduct.pipe(
+            mergeMap(/*...*/)
+        ))
+    }
+}
+
+export class ProductComponent {
+    constructor(public productStore: ProductStore) {
+    }
+
+    ngOnInit() {
+        this.productStore.loadProduct();
+    }
+
+    onCreate(product: Product) {
+        this.productStore.createProduct(product);
+    }
+}
+```
+
+With `asyncActions`, you only need to provide an interface of the actions you need with the value type associated with each action. `AsyncActionsProxy` will lazily create the `Subject` under the hood as the properties are accessed. Nothing is initialized upon creation.
+
+```ts
+// after
+export class ProductStore {
+    state = state({products: [] as Product[]});
+
+    // 👇 a Proxy that is lazily creating (and returning) Subject as property is accessed.
+    // 👇 Nothing is created upon initialization
+    actions = asyncActions<{
+        loadProduct: void,
+        createProduct: Product
+        /* a couple more for updateProduct and deleteProduct, as type */ 
+    }>();
+
+    init() {
+        asyncEffect(this.state, this.actions.loadProduct$.pipe(
+            switchMap(/*...*/)
+        ));
+
+        asyncEffect(this.state, this.actions.createProduct$.pipe(
+            mergeMap(/*...*/)
+        ))
+    }
+}
+
+export class ProductComponent {
+    constructor(public productStore: ProductStore) {
+    }
+    
+    ngOnInit() {
+        this.productStore.actions.loadProduct();
+    }
+    
+    onCreate(product: Product) {
+        this.productStore.actions.createProduct(product);
+    }
+}
+```
