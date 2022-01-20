@@ -296,11 +296,9 @@ interface CounterState {
 }
 
 @Injectable()
-export class CounterStore extends State<CounterState> {
-    constructor() {
-        super({count: 0, incrementCount: 0, decrementCount: 0});
-    }
-    
+export class CounterStore {
+    state = state<CounterState>({count: 0, incrementCount: 0, decrementCount: 0});
+
     setupInterval() {
         effect(this.state, ['count'], () => {
             const sub = interval(1000)
@@ -313,15 +311,17 @@ export class CounterStore extends State<CounterState> {
             }
         });
     }
-    
+
     increment() {
-        this.state.count = this.snapshot.count + 1;
-        this.state.incrementCount = this.snapshot.incrementCount + 1;
+        const {count, incrementCount} = snapshot(this.state);
+        this.state.count = count + 1;
+        this.state.incrementCount = incrementCount + 1;
     }
-    
+
     decrement() {
-        this.state.count = this.snapshot.count - 1;
-        this.state.decrementCount = this.snapshot.decrementCount + 1;
+        const {count, decrementCount} = snapshot(this.state);
+        this.state.count = count - 1;
+        this.state.decrementCount = decrementCount + 1;
     }
 }
 ```
@@ -332,12 +332,12 @@ Now your `CounterComponent` will look like:
 @Component({
     template: `
         <!--                          👇 make this aware of CD --> 
-        <ng-container *stateful="store.state">
+        <ng-container *stateful="store.state; let snapshot">
             <button (click)="store.decrement()">-</button>
-            <p>{{store.snapshot.count}}</p>
+            <p>{{snapshot.count}}</p>
             <button (click)="store.increment()">+</button>
-            <p>You have clicked increment: {{store.snapshot.incrementCount}}</p>
-            <p>You have clicked decrement: {{store.snapshot.decrementCount}}</p>
+            <p>You have clicked increment: {{snapshot.incrementCount}}</p>
+            <p>You have clicked decrement: {{snapshot.decrementCount}}</p>
         </ng-container>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

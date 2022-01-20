@@ -1,3 +1,36 @@
+### Global states
+
+`ngx-bang` is designed (and required) to be used mainly as Local State Management due to how we need `ChangeDetectorRef` to invalidate our snapshot.
+
+Technical wise, putting `state()` in a global `Injectable` (eg: `providedIn: 'root'`) isn't that different from putting it in a local `Injectable`. However, the following rules should apply:
+
+- Never read from Global `ngx-bang` on the template.
+- Never use `state` from Global `ngx-bang` with `*stateful`
+- Derive local component states (view models) from Global `ngx-bang` with `derive()` then use `derived` with `*stateful`
+
+```ts
+@Injectable({providedIn: 'root'})
+export class AuthStore {
+    state = state<{ user: User | null }>({user: null});
+}
+
+@Component({
+    template: `
+        <ng-container *stateful="navbarState; let snapshot">
+            {{snapshot.username}}
+        </ng-container>
+    `
+})
+export class NavbarComponent {
+    navbarState = derive({
+        username: get => get(this.authStore.state).user?.name
+    });
+
+    constructor(private authStore: AuthStore) {
+    }
+}
+```
+
 ### Work with Array
 
 `ngx-bang` works with both mutability and immutability. If you prefer to use mutability approach, you should build your APIs in a way that work with Index rather than a Unique ID
